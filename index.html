@@ -1,0 +1,103 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutuca</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+:root{--bg:#fff6ea;--card:#fff;--ink:#2d1b4e;--mut:#776a8c;--a:#ff5d73;--b:#ffc83d;--p:#5b34a8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Fredoka,system-ui,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+.app{max-width:440px;height:100%;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+.scr{display:none;flex:1;min-height:0;flex-direction:column}.scr.on{display:flex}
+header{background:var(--p);color:#fff;padding:18px 16px;border-radius:0 0 26px 26px}
+.row{display:flex;align-items:center;gap:12px}
+.av{width:50px;height:50px;border-radius:18px;display:grid;place-items:center;font-size:27px;flex:none;position:relative}
+.dot{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;border:3px solid #fff;background:#2fbf71}
+.aus{background:#ffb020}.ocu{background:#e5484d}.off{background:#aaa}
+button,input,select{font-size:18px;border:0;border-radius:16px;padding:14px;color:var(--ink)}
+button{cursor:pointer;font-weight:600;background:var(--b)}
+input,select{background:#fff;border:2px solid #eadfce;width:100%}
+.form{padding:20px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+label{font-weight:600;margin-top:6px}
+.big{background:var(--a);color:#fff;font-size:21px;margin-top:12px}
+.list{overflow:auto;padding:8px 14px 20px;flex:1}
+h3{font-size:14px;color:var(--mut);margin:14px 4px 8px;text-transform:uppercase;letter-spacing:1px}
+.ct{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);margin-bottom:8px;box-shadow:0 2px 0 #eadfce;padding:12px}
+.ct small,header small{display:block;font-weight:400;font-size:15px}
+.ct small{color:var(--mut)}.ct .m{color:var(--p)}
+.ct>div:nth-child(2){min-width:0;flex:1}
+.bdg{background:var(--a);color:#fff;border-radius:20px;padding:2px 10px}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:11px 15px;border-radius:20px;background:#fff;font-size:18px;align-self:flex-start;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--p);color:#fff}
+.sys{align-self:center;background:#ffe9a8;font-size:15px;text-align:center}
+.bar{padding:10px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.em{display:flex;gap:6px}.em button{flex:1;background:#f4eefc;padding:8px;font-size:22px}
+.send{display:flex;gap:8px}.send button{background:var(--p);color:#fff}
+.nudge{background:var(--a);color:#fff;font-size:20px}
+.ic{background:#ffffff26;color:#fff;padding:10px 14px}
+#toast{position:fixed;right:12px;bottom:14px;width:260px;background:#fff;border:3px solid var(--p);border-radius:18px;padding:12px;box-shadow:0 8px 24px #0003;transform:translateY(160%);visibility:hidden;transition:.35s;font-size:16px;cursor:pointer}
+#toast.on{transform:none;visibility:visible}
+.shake{animation:sh .09s linear 9}
+@keyframes sh{0%{transform:translate(0)}25%{transform:translate(-14px,6px)}50%{transform:translate(12px,-8px)}75%{transform:translate(-9px,-4px)}100%{transform:translate(0)}}
+.ppl{display:flex;gap:8px;overflow-x:auto;padding:10px;flex:none}
+.p{background:#fff;min-width:132px;max-width:160px;padding:10px;font-weight:400;text-align:center;box-shadow:0 2px 0 #eadfce}
+.p b,.p small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p small{font-size:14px;color:var(--mut)}
+.p em{display:block;font-style:normal;background:var(--a);color:#fff;border-radius:12px;margin-top:6px;padding:6px;font-size:14px}
+.msg .who{display:block;font-size:13px;font-weight:600;color:var(--p)}
+#aviso{padding:10px 16px;background:#ffe9a8;font-size:15px;display:none}
+</style></head><body><div class="app" id="app">
+<section class="scr on" id="login">
+<header><h1 style="font-size:38px">👉 Cutuca</h1><p>Só entra quem foi convidado. Todos da sala veem as mensagens.</p></header>
+<div class="form">
+<label for="nome">Seu apelido</label><input id="nome" maxlength="24" placeholder="Ex.: Marquinhos">
+<label for="frase">Sua frase</label><input id="frase" maxlength="60" placeholder="Ex.: café primeiro, depois a vida ☕">
+<label for="musica">Ouvindo agora</label><input id="musica" maxlength="40" placeholder="Nome da música">
+<label for="st">Como você está?</label><select id="st"><option value="on">🟢 Disponível</option><option value="ocu">🔴 Ocupado</option><option value="aus">🟡 Volto já</option></select>
+<button class="big" id="entrar">Entrar com Google</button><p id="erro" role="status"></p>
+</div></section>
+
+<section class="scr" id="home">
+<header><div class="row"><div style="flex:1;min-width:0"><b style="font-size:22px">👉 Sala da turma</b><small id="meLinha"></small></div><button class="ic" id="edit" aria-label="Editar perfil">✏️</button><button class="ic" id="som" aria-label="Som">🔊</button></div></header>
+<div id="aviso" role="status"></div><div class="ppl" id="ppl"></div><div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="bar"><form class="send" id="form"><input id="txt" maxlength="300" placeholder="Escreva aqui" autocomplete="off" aria-label="Mensagem"><button>Enviar</button></form></div></section>
+</div><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyCa5YQjtGC1MkOBfoA4be-LJ7nn2AtURJQ",authDomain:"cutuca-29b7d.firebaseapp.com",projectId:"cutuca-29b7d",storageBucket:"cutuca-29b7d.firebasestorage.app",messagingSenderId:"722857578449",appId:"1:722857578449:web:e906d6d35fbc7555621af0"});
+const auth=getAuth(app),store=getFirestore(app);
+let parar=null,querEntrar=false;
+const $=i=>document.getElementById(i);
+let db=null,uid=null,people={},mine={msgs:[]},entered=false,ready=false,sound=true,ac=null,known=null,lastNudge=0,dirty=false,saving=false;
+function tone(list,type){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();list.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.18,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)})}catch(e){}}
+const pling=()=>tone([[880,0,.15],[1320,.1,.25]]),entrou=()=>tone([[523,0,.18],[659,.13,.18],[784,.26,.35]]),buzz=()=>tone([0,1,2,3,4,5].map(i=>[i%2?150:190,i*.09,.09]),'square');
+function shake(){const a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');buzz();try{navigator.vibrate&&navigator.vibrate([200,80,200,80,200])}catch(e){}}
+
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function aviso(t){$('aviso').textContent=t||'';$('aviso').style.display=t?'block':'none'}
+const msgsOf=p=>Array.isArray(p.msgs)?p.msgs.filter(m=>m&&typeof m.at==='number'):[];
+function all(){const o=[];Object.entries(people).forEach(([id,p])=>msgsOf(p).forEach(m=>o.push({id,p,m})));return o.sort((a,b)=>a.m.at-b.m.at).slice(-60)}
+const nomeDe=id=>id===uid?'você':String((people[id]||{}).nome||'alguém');
+function render(){const l=$('ppl');l.replaceChildren();
+const outros=Object.entries(people).filter(([id])=>id!==uid).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
+if(!outros.length)l.append(el('small',null,'Ninguém por aqui ainda. Convide alguém 🙂'));
+outros.forEach(([id,p])=>{const on=!p.away&&Date.now()-(p.seen||0)<18e5;const b=el('button','p');b.append(el('b',null,(on?({on:'🟢',ocu:'🔴',aus:'🟡'}[p.st]||'🟢'):'⚪')+' '+String(p.nome||'?')),el('small',null,String(p.frase||' ')),el('small',null,p.musica?'♫ '+p.musica:' '),el('em',null,'📳 Cutucar'));b.onclick=()=>cutucar(id);l.append(b)});
+const box=$('msgs'),fim=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.replaceChildren(...all().map(({id,m})=>{if(m.para)return el('div','msg sys','📳 '+(id===uid?'Você cutucou '+nomeDe(m.para):nomeDe(id)+' cutucou '+nomeDe(m.para)));const d=el('div','msg'+(id===uid?' me':''));if(id!==uid)d.append(el('span','who',nomeDe(id)));d.append(document.createTextNode(String(m.t||'')));return d}));if(fim)box.scrollTop=box.scrollHeight}
+async function save(){dirty=true;if(saving||!ready)return;saving=true;while(dirty){dirty=false;try{await setDoc(doc(store,'people',uid),mine);aviso('')}catch(e){aviso('Não foi possível enviar. Veja sua internet ou peça convite ao dono da sala.')}}saving=false}
+function push(m){mine.msgs=[...mine.msgs,m].slice(-30);mine.seen=Date.now();mine.away=false;people[uid]={...mine};render();$('msgs').scrollTop=1e9;save()}
+function cutucar(id){if(Date.now()-lastNudge<5000){aviso('Calma! Espere uns segundos.');setTimeout(()=>aviso(''),2000);return}lastNudge=Date.now();shake();push({at:Date.now(),para:id})}
+$('form').onsubmit=e=>{e.preventDefault();const t=$('txt').value.trim();if(t){$('txt').value='';push({at:Date.now(),t})}};
+$('som').onclick=()=>{sound=!sound;$('som').textContent=sound?'🔊':'🔇'};
+$('edit').onclick=()=>{$('home').classList.remove('on');$('login').classList.add('on')};
+function entrar(){const n=$('nome').value.trim();Object.assign(mine,{nome:n,frase:$('frase').value.trim(),musica:$('musica').value.trim(),st:$('st').value,seen:Date.now(),away:false});people[uid]={...mine};entered=true;querEntrar=false;$('meLinha').textContent=n+(mine.frase?' · '+mine.frase:'');$('login').classList.remove('on');$('home').classList.add('on');render();$('msgs').scrollTop=1e9;save()}
+$('entrar').onclick=()=>{if(!$('nome').value.trim()){$('erro').textContent='Escreva seu apelido.';$('nome').focus();return}$('erro').textContent='';entrou();
+if(ready)return entrar();querEntrar=true;if(uid)return;
+signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{querEntrar=false;$('erro').textContent='O login não abriu ('+(e.code||'erro')+'). Abra o link no Safari ou no Chrome, fora do WhatsApp.'})};
+document.addEventListener('visibilitychange',()=>{if(!entered)return;mine.away=document.hidden;if(!document.hidden)mine.seen=Date.now();save();render()});
+function ouvir(){parar=onSnapshot(collection(store,'people'),{includeMetadataChanges:true},snap=>{const n={};snap.docs.forEach(x=>n[x.id]=x.data()||{});
+if(!ready){if(snap.metadata.fromCache)return;ready=true;const m=n[uid];if(m){mine={...m,msgs:msgsOf(m).slice()};['frase','musica','st'].forEach(k=>{if(m[k]&&!$(k).value)$(k).value=m[k]});if(!$('nome').value)$('nome').value=m.nome||'';}
+$('entrar').textContent='Entrar';if(querEntrar){people=n;known=new Set(Object.entries(n).flatMap(([id,p])=>msgsOf(p).map(x=>id+x.at)));return entrar()}}
+if(entered)n[uid]={...mine};people=n;
+const keys=all().map(x=>({...x,k:x.id+x.m.at}));
+if(known&&entered)keys.filter(x=>x.id!==uid&&!known.has(x.k)).forEach(x=>{if(x.m.para===uid)shake();else if(!x.m.para)pling()});
+known=new Set(keys.map(x=>x.k));if(entered)render()},e=>{const email=auth.currentUser&&auth.currentUser.email;signOut(auth);$('home').classList.remove('on');$('login').classList.add('on');$('erro').textContent=e.code==='permission-denied'?'O e-mail '+email+' ainda não está na lista de convidados.':'Não consegui conectar. Feche e abra de novo.'})}
+onAuthStateChanged(auth,u=>{if(parar){parar();parar=null}ready=false;entered=false;known=null;people={};mine={msgs:[]};uid=u?u.uid:null;if(u){$('entrar').textContent='Entrar';ouvir()}else $('entrar').textContent='Entrar com Google'});
+</script></body></html>
